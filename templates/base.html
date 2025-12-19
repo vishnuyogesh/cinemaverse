@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CinemaVerse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom neon glow effects */
+        .neon-text { text-shadow: 0 0 10px rgba(239, 68, 68, 0.7); }
+        .glass-card { 
+            background: rgba(31, 41, 55, 0.7); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen font-sans selection:bg-red-500 selection:text-white">
+
+    <nav class="sticky top-0 z-50 glass-card border-b border-gray-800">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="/" class="text-3xl font-bold text-red-500 tracking-tighter neon-text">
+                CINEMAVERSE
+            </a>
+            <div class="space-x-6 text-sm font-medium">
+                <a href="/" class="hover:text-red-400 transition">MOVIES</a>
+                <a href="#" class="hover:text-red-400 transition">CINEMAS</a>
+                <a href="#" class="hover:text-red-400 transition">OFFERS</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="text-center py-8 text-gray-600 text-sm">
+        <p>© 2024 CinemaVerse Bootcamp Project</p>
+    </footer>
+
+</body>
+</html>

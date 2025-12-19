@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto pb-24">
+    <div class="text-center mb-10">
+        <h2 class="text-3xl font-bold">{{ show.movie.title }}</h2>
+        <p class="text-gray-400">{{ show.screen.theatre.name }} | {{ show.time|date:"D, d M, H:i" }}</p>
+    </div>
+
+    <div class="relative w-full h-16 mb-16 perspective-1000">
+        <div class="w-2/3 mx-auto h-full bg-gradient-to-b from-white to-transparent opacity-20 transform -rotate-x-12 rounded-t-3xl shadow-[0_10px_30px_rgba(255,255,255,0.2)]"></div>
+        <p class="text-center text-xs text-gray-500 mt-2">SCREEN THIS WAY</p>
+    </div>
+
+    <div class="flex justify-center overflow-x-auto pb-8">
+        <div class="grid gap-y-3 gap-x-4">
+            {% for row in rows %}
+            <div class="flex gap-3">
+                <span class="w-6 flex items-center justify-center text-gray-600 text-sm font-bold">{{ row }}</span>
+                {% for col in cols %}
+                    <button type="button" 
+                            onclick="toggleSeat(this, '{{ row }}{{ col }}')" 
+                            class="seat-btn w-8 h-8 bg-gray-700 hover:bg-green-500 hover:shadow-[0_0_10px_#22c55e] rounded-t-lg transition-all duration-300 text-xs text-transparent hover:text-white focus:outline-none"
+                            id="seat-{{ row }}{{ col }}">
+                        <span class="hidden">{{ row }}{{ col }}</span>
+                    </button>
+
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="flex justify-center gap-6 mb-8 text-sm text-gray-400">
+        <div class="flex items-center gap-2"><div class="w-4 h-4 bg-gray-700 rounded"></div> Available</div>
+        <div class="flex items-center gap-2"><div class="w-4 h-4 bg-green-500 rounded"></div> Selected</div>
+    </div>
+
+    <div id="booking-bar" class="fixed bottom-0 left-0 w-full glass-card p-4 translate-y-full transition-transform duration-300 border-t border-gray-700 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div>
+                <p class="text-gray-400 text-sm">Selected Seats: <span id="seat-display" class="text-white font-bold"></span></p>
+                <p class="text-xl font-bold">Total: ₹<span id="price-display">0</span></p>
+            </div>
+            
+            <form method="POST" class="flex gap-4" onsubmit="return validateForm()">
+                {% csrf_token %}
+                <input type="hidden" name="seats" id="seats-input" value="">
+                <input type="text" name="name" placeholder="Your Name" required class="bg-gray-800 border border-gray-600 px-4 py-2 rounded text-white outline-none focus:border-red-500">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 px-8 py-2 rounded font-bold transition shadow-lg shadow-red-900/50">PAY & BOOK</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ticketPrice = {{ show.price }};
+    let selected = [];
+    const bar = document.getElementById('booking-bar');
+    const inputField = document.getElementById('seats-input');
+    const seatDisplay = document.getElementById('seat-display');
+    const priceDisplay = document.getElementById('price-display');
+
+    function toggleSeat(btn, id) {
+        event.preventDefault();
+        
+        // Debugging: Check if ID is empty
+        if (!id || id === "") {
+            console.error("Error: Seat ID is empty!");
+            return;
+        }
+
+        if (selected.includes(id)) {
+            selected = selected.filter(s => s !== id);
+            btn.classList.remove('bg-green-500', 'text-white', 'shadow-[0_0_10px_#22c55e]');
+            btn.classList.add('bg-gray-700', 'text-transparent');
+        } else {
+            selected.push(id);
+            btn.classList.remove('bg-gray-700', 'text-transparent');
+            btn.classList.add('bg-green-500', 'text-white', 'shadow-[0_0_10px_#22c55e]');
+        }
+        updateUI();
+    }
+
+    function updateUI() {
+        if (selected.length > 0) {
+            bar.classList.remove('translate-y-full');
+        } else {
+            bar.classList.add('translate-y-full');
+        }
+        
+        seatDisplay.innerText = selected.join(', ');
+       
+        inputField.value = selected.join(',');
+       
+        priceDisplay.innerText = selected.length * ticketPrice;
+    }
+
+    function validateForm() {
+        if (inputField.value === "") {
+            alert("Please select at least one seat!");
+            return false;
+        }
+        return true;
+    }
+</script>
+{% endblock %}

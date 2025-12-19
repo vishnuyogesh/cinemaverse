@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %} {% block content %}
+<div class="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
+    <div>
+        <h1 class="text-4xl font-bold mb-2">Now Showing</h1>
+        <p class="text-gray-400">Book your tickets for the latest blockbusters</p>
+    </div>
+    
+    <form method="GET" class="flex gap-3 bg-gray-900 p-2 rounded-lg border border-gray-800">
+        <select name="city" class="bg-transparent text-white outline-none px-4 py-2">
+            <option value="">All Cities</option>
+            {% for city in cities %}
+            <option value="{{ city.name }}" {% if selected_city == city.name %}selected{% endif %}>
+                {{ city.name }}
+            </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="bg-red-600 hover:bg-red-700 px-6 py-2 rounded font-semibold transition">
+            Filter
+        </button>
+    </form>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+    {% for movie in movies %}
+    <a href="{% url 'movie_detail' movie.id %}" class="group block">
+        <div class="relative overflow-hidden rounded-xl shadow-2xl mb-4 aspect-[2/3]">
+            
+            {% if movie.poster %} <img src="{% static 'movies/' %}{{ movie.poster }}" alt="{{ movie.title }}" 
+                     class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+            {% else %}
+                <div class="w-full h-full bg-gray-800 flex items-center justify-center">No Image</div>
+            {% endif %}
+            
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
+            <div class="absolute bottom-4 left-4">
+                <span class="bg-yellow-500 text-black text-xs font-bold px-2 py-1 rounded">IMAX</span>
+                <span class="ml-2 text-yellow-400 font-bold">★ {{ movie.rating }}</span>
+            </div>
+        </div>
+        <h3 class="text-xl font-bold group-hover:text-red-500 transition">{{ movie.title }}</h3>
+        <p class="text-gray-500 text-sm">{{ movie.genre }}</p>
+    </a>
+    {% empty %}
+    <div class="col-span-4 text-center py-20">
+        <h2 class="text-2xl text-gray-500">No movies found in this city.</h2>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
